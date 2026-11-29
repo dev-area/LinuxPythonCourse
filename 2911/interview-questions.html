@@ -1,0 +1,950 @@
+<title>בנק שאלות ראיונות לינוקס</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Layout: sticky RTL sidebar nav on desktop, stacked on mobile; collapsible Q&A cards grouped by topic */
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #eef0f3;
+    --fg: #1a2230;
+    --muted: #5a6677;
+    --line: #dce0e6;
+    --accent: #0b7a5f;        /* terminal green, deepened */
+    --accent-soft: #e2f1ec;
+    --hard: #b4452a;          /* advanced-question accent */
+    --hard-soft: #f6e3dd;
+    --code-bg: #0e1726;
+    --code-fg: #d6e2ef;
+    --code-tok: #7fe3b8;
+    --kbd: #c3cad4;
+    --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1220;
+      --surface: #151c2c;
+      --surface-2: #1c2538;
+      --fg: #e7ecf3;
+      --muted: #97a3b6;
+      --line: #28324a;
+      --accent: #4fd1a5;
+      --accent-soft: #15372e;
+      --hard: #ef8a6a;
+      --hard-soft: #3a2017;
+      --code-bg: #0a1120;
+      --code-fg: #d6e2ef;
+      --code-tok: #7fe3b8;
+      --kbd: #3a4660;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1220;
+    --surface: #151c2c;
+    --surface-2: #1c2538;
+    --fg: #e7ecf3;
+    --muted: #97a3b6;
+    --line: #28324a;
+    --accent: #4fd1a5;
+    --accent-soft: #15372e;
+    --hard: #ef8a6a;
+    --hard-soft: #3a2017;
+    --code-bg: #0a1120;
+    --code-fg: #d6e2ef;
+    --code-tok: #7fe3b8;
+    --kbd: #3a4660;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    direction: rtl;
+  }
+
+  .wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding-inline: max(18px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-left, 0px));
+    padding-block: 0;
+  }
+
+  /* hero */
+  .hero {
+    background: linear-gradient(135deg, var(--code-bg) 0%, #11243a 100%);
+    color: #eaf2fb;
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding-inline: max(18px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-left, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 2.6rem);
+    padding-bottom: 2.4rem;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    letter-spacing: .12em;
+    color: var(--code-tok);
+    margin: 0 0 .6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(1.7rem, 4.5vw, 2.7rem);
+    line-height: 1.15;
+    margin: 0 0 .7rem;
+    text-wrap: balance;
+  }
+  .hero p {
+    margin: 0;
+    color: #b9c7d8;
+    max-width: 60ch;
+    font-size: 1.02rem;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1.3rem;
+  }
+  .hero-meta span {
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    background: rgba(127,227,184,.12);
+    border: 1px solid rgba(127,227,184,.3);
+    color: var(--code-tok);
+    padding: .25rem .6rem;
+    border-radius: 999px;
+  }
+
+  /* nav */
+  nav.toc {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .toc-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding-inline: max(18px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-left, 0px));
+    padding-block: .55rem;
+    display: flex;
+    gap: .45rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .toc-inner a {
+    flex: 0 0 auto;
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: .86rem;
+    padding: .4rem .8rem;
+    border-radius: 8px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .toc-inner a:hover { color: var(--fg); background: var(--surface-2); }
+
+  /* sections */
+  section { margin-top: 2.6rem; scroll-margin-top: 4rem; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: .7rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: .5rem;
+    margin-bottom: 1.1rem;
+  }
+  .sec-head h2 {
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  .sec-head .num {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: .95rem;
+    font-weight: 600;
+  }
+  .sec-head .count {
+    margin-inline-start: auto;
+    font-size: .78rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .sec-desc { color: var(--muted); margin: -.4rem 0 1.1rem; font-size: .92rem; }
+
+  /* Q&A card */
+  details {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: .7rem;
+    overflow: hidden;
+  }
+  details[open] { border-color: var(--accent); }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    padding: .9rem 1rem;
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .q-badge {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: .15rem .45rem;
+    margin-top: .12rem;
+    white-space: nowrap;
+  }
+  summary .q-badge.hard {
+    background: var(--hard-soft);
+    color: var(--hard);
+  }
+  details.hard { border-inline-start: 3px solid var(--hard); }
+  details.hard[open] { border-color: var(--hard); }
+  .subhead {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 1.6rem 0 .9rem;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--hard);
+  }
+  .subhead::before {
+    content: "";
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--hard);
+    transform: rotate(45deg);
+  }
+  .subhead::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  summary .chev {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+    color: var(--muted);
+    transition: transform .2s;
+    font-size: .9rem;
+    margin-top: .18rem;
+  }
+  details[open] summary .chev { transform: rotate(180deg); }
+  summary .q-text { min-width: 0; }
+  .answer {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--line);
+    padding-top: .9rem;
+  }
+  .answer p { margin: 0 0 .7rem; }
+  .answer ul { margin: 0 0 .7rem; padding-inline-start: 1.3rem; }
+  .answer li { margin-bottom: .3rem; }
+  .answer strong { color: var(--fg); }
+
+  code.inline {
+    font-family: var(--font-mono);
+    font-size: .86em;
+    background: var(--surface-2);
+    padding: .1rem .4rem;
+    border-radius: 5px;
+    direction: ltr;
+    display: inline-block;
+    unicode-bidi: embed;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    line-height: 1.55;
+    padding: .9rem 1rem;
+    border-radius: 9px;
+    overflow-x: auto;
+    direction: ltr;
+    text-align: left;
+    margin: 0 0 .8rem;
+  }
+  pre .c { color: #6b7d94; }       /* comment */
+  pre .g { color: var(--code-tok); } /* green/keyword */
+
+  footer {
+    margin: 3rem 0 2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .85rem;
+    text-align: center;
+  }
+
+  @media (max-width: 560px) {
+    summary { font-size: .95rem; }
+    .sec-head { flex-wrap: wrap; }
+  }
+</style>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">root@interview:~#</p>
+    <h1>בנק שאלות לראיונות — לינוקס, Bash ודיאגנוסטיקה</h1>
+    <p>אוסף שאלות ותשובות להכנה לראיון או להעברת ראיון טכני. לחצו על שאלה כדי לפתוח את התשובה. חמישה תחומים, מהבסיס ועד כלים מתקדמים.</p>
+    <div class="hero-meta">
+      <span>לינוקס בסיסי</span>
+      <span>Bash</span>
+      <span>דיאגנוסטיקה</span>
+      <span>sed / awk</span>
+      <span>tshark</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#linux">לינוקס בסיסי</a>
+    <a href="#bash">Bash</a>
+    <a href="#diag">דיאגנוסטיקה</a>
+    <a href="#sedawk">sed / awk</a>
+    <a href="#tshark">tshark</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ LINUX ============ -->
+  <section id="linux">
+    <div class="sec-head">
+      <span class="num">01</span>
+      <h2>לינוקס בסיסי</h2>
+      <span class="count">12 שאלות</span>
+    </div>
+    <p class="sec-desc">הרשאות, מערכת קבצים, תהליכים ופקודות יומיום. מתאים לבדיקת הבנה בסיסית של המערכת.</p>
+
+    <details>
+      <summary><span class="q-badge">ש1</span><span class="q-text">מה המשמעות של הרשאות <code class="inline">rwx</code> וכיצד קוראים ערך כמו <code class="inline">755</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>כל קובץ נושא שלוש קבוצות הרשאות: <strong>בעלים (user)</strong>, <strong>קבוצה (group)</strong> ו<strong>אחרים (others)</strong>. בכל קבוצה: <code class="inline">r</code>=קריאה (4), <code class="inline">w</code>=כתיבה (2), <code class="inline">x</code>=הרצה/כניסה לתיקייה (1).</p>
+        <p><code class="inline">755</code> = בעלים <code class="inline">rwx</code> (7=4+2+1), קבוצה <code class="inline">r-x</code> (5), אחרים <code class="inline">r-x</code> (5). משנים עם <code class="inline">chmod 755 file</code> או <code class="inline">chmod u+x file</code>.</p>
+        <p><strong>על תיקייה:</strong> <code class="inline">x</code> פירושו הרשאת כניסה/מעבר דרכה, לא הרצה.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש2</span><span class="q-text">מה ההבדל בין קישור קשיח (hard link) לקישור סימבולי (symlink)?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><strong>Hard link</strong> — רשומה נוספת שמצביעה לאותו inode. מחיקת השם המקורי לא פוגעת בנתונים כל עוד קיים קישור נוסף. לא חוצה מערכות קבצים ולא חל על תיקיות.</li>
+          <li><strong>Symlink</strong> — קובץ קטן שמכיל נתיב ליעד. יכול להצביע לתיקיות ולחצות מערכות קבצים, אך "נשבר" אם היעד נמחק.</li>
+        </ul>
+        <pre>ln  target hardlink      <span class="c"># hard link</span>
+ln -s target symlink     <span class="c"># symbolic link</span>
+ls -li                   <span class="c"># מציג inode + ספירת קישורים</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש3</span><span class="q-text">מה עושה <code class="inline">chmod</code> לעומת <code class="inline">chown</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p><code class="inline">chmod</code> משנה את <strong>ההרשאות</strong> של קובץ. <code class="inline">chown</code> משנה את <strong>הבעלות</strong> (משתמש ו/או קבוצה).</p>
+        <pre>chmod 640 report.txt
+chown user:group report.txt
+chown -R user /var/app      <span class="c"># רקורסיבי</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש4</span><span class="q-text">איך בודקים כמה מקום פנוי יש בדיסק ומה תופס מקום?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>df -h                 <span class="c"># שטח פנוי לפי מערכת קבצים</span>
+du -sh /var/*         <span class="c"># גודל כל תיקייה</span>
+du -sh * | sort -rh | head  <span class="c"># הכי גדולים למעלה</span></pre>
+        <p><code class="inline">df</code> = disk free (רמת ה-filesystem), <code class="inline">du</code> = disk usage (רמת קבצים/תיקיות).</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש5</span><span class="q-text">מהי מערכת הקבצים של לינוקס? מה שמורים ב-<code class="inline">/etc</code>, <code class="inline">/var</code>, <code class="inline">/tmp</code>, <code class="inline">/proc</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><code class="inline">/etc</code> — קבצי תצורה (configuration).</li>
+          <li><code class="inline">/var</code> — נתונים משתנים: לוגים (<code class="inline">/var/log</code>), תורים, מטמון.</li>
+          <li><code class="inline">/tmp</code> — קבצים זמניים, נמחק לרוב באתחול.</li>
+          <li><code class="inline">/proc</code> — מערכת קבצים וירטואלית עם מידע על הקרנל ועל תהליכים חיים.</li>
+          <li><code class="inline">/home</code> — תיקיות בית, <code class="inline">/bin</code>,<code class="inline">/usr/bin</code> — תוכנות.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש6</span><span class="q-text">מה ההבדל בין <code class="inline">sudo</code> ל-<code class="inline">su</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p><code class="inline">su</code> פותח shell חדש בזהות משתמש אחר (ברירת מחדל root) ודורש את <strong>הסיסמה של אותו משתמש</strong>. <code class="inline">sudo</code> מריץ פקודה בודדת כ-root (או משתמש אחר) ודורש את <strong>הסיסמה של עצמך</strong>, לפי הרשאות ב-<code class="inline">/etc/sudoers</code>. <code class="inline">sudo</code> עדיף: מתועד בלוג, מצומצם לפקודה, ולא חושף את סיסמת ה-root.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש7</span><span class="q-text">איך מוצאים קבצים במערכת? הבדל בין <code class="inline">find</code> ל-<code class="inline">locate</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>find /var -name "*.log" -mtime -1      <span class="c"># שונו ביממה האחרונה</span>
+find . -type f -size +100M            <span class="c"># גדולים מ-100MB</span>
+find /tmp -type f -mmin -10 -delete   <span class="c"># חיפוש + פעולה</span>
+locate nginx.conf                     <span class="c"># מהיר, מתוך אינדקס</span></pre>
+        <p><code class="inline">find</code> סורק בזמן אמת ומדויק; <code class="inline">locate</code> מהיר אך מסתמך על מסד נתונים (<code class="inline">updatedb</code>) שעלול להיות לא מעודכן.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש8</span><span class="q-text">מהם stdin, stdout, stderr ומה המספרים שלהם?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><code class="inline">0</code> stdin — קלט</li>
+          <li><code class="inline">1</code> stdout — פלט רגיל</li>
+          <li><code class="inline">2</code> stderr — פלט שגיאות</li>
+        </ul>
+        <pre>cmd &gt; out.txt 2&gt; err.txt   <span class="c"># הפרדה</span>
+cmd &gt; all.txt 2&gt;&amp;1          <span class="c"># איחוד שגיאות לפלט</span>
+cmd 2&gt;/dev/null             <span class="c"># השתקת שגיאות</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש9</span><span class="q-text">איך מציגים ומנהלים תהליכים? מה ההבדל בין <code class="inline">kill</code>, <code class="inline">kill -9</code> ו-<code class="inline">SIGTERM</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>ps aux | grep nginx
+top / htop
+kill  1234     <span class="c"># SIGTERM (15) — בקשה מנומסת לסיום</span>
+kill -9 1234   <span class="c"># SIGKILL — סיום כפוי, לא ניתן להתעלם</span></pre>
+        <p><code class="inline">SIGTERM</code> מאפשר לתהליך לסגור משאבים בצורה מסודרת; <code class="inline">SIGKILL</code> הורג מיד ללא ניקוי — להשתמש כמוצא אחרון.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש10</span><span class="q-text">מה עושה <code class="inline">grep</code> ומהם <code class="inline">-i</code>, <code class="inline">-r</code>, <code class="inline">-v</code>, <code class="inline">-E</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>grep -i error log        <span class="c"># לא תלוי אותיות גדולות/קטנות</span>
+grep -r "TODO" src/      <span class="c"># רקורסיבי בתיקייה</span>
+grep -v "^#" conf        <span class="c"># הפוך — שורות ללא התאמה</span>
+grep -E "warn|error" log <span class="c"># regex מורחב</span>
+grep -c pattern file     <span class="c"># ספירת התאמות</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש11</span><span class="q-text">איך בודקים מי מחובר למערכת ואיזה משתמש אתה כרגע?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>whoami        <span class="c"># שם המשתמש הנוכחי</span>
+id            <span class="c"># UID, GID, קבוצות</span>
+who / w       <span class="c"># מי מחובר כעת</span>
+last          <span class="c"># היסטוריית התחברויות</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש12</span><span class="q-text">מה ההבדל בין משתני סביבה (environment) למשתני shell? איך מגדירים?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>משתנה shell קיים רק ב-shell הנוכחי. משתנה סביבה מיוצא (<code class="inline">export</code>) ומועבר לתהליכי בן.</p>
+        <pre>NAME=value          <span class="c"># shell variable</span>
+export NAME=value   <span class="c"># environment variable</span>
+env                 <span class="c"># הצגת כל משתני הסביבה</span>
+echo $PATH</pre>
+        <p>הגדרה קבועה: <code class="inline">~/.bashrc</code> / <code class="inline">~/.profile</code>.</p>
+      </div>
+    </details>
+
+   </section>
+
+  <!-- ============ BASH ============ -->
+  <section id="bash">
+    <div class="sec-head">
+      <span class="num">02</span>
+      <h2>Bash — כתיבת סקריפטים</h2>
+      <span class="count">10 שאלות</span>
+    </div>
+    <p class="sec-desc">משתנים, לולאות, תנאים, פונקציות ופרקטיקות בטוחות לכתיבת סקריפטים.</p>
+
+    <details>
+      <summary><span class="q-badge">ש1</span><span class="q-text">מהו shebang ולמה הוא חשוב?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>השורה הראשונה <code class="inline">#!/bin/bash</code> (או <code class="inline">#!/usr/bin/env bash</code>) מציינת איזה מפענח יריץ את הסקריפט. בלעדיה הסקריפט ירוץ ב-shell ברירת המחדל וייתכנו הבדלי התנהגות (למשל <code class="inline">sh</code> מול <code class="inline">bash</code>).</p>
+        <pre>#!/usr/bin/env bash   <span class="c"># נייד יותר — מוצא את bash ב-PATH</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש2</span><span class="q-text">מה ההבדל בין <code class="inline">"$var"</code>, <code class="inline">'$var'</code> ו-<code class="inline">$var</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><strong>מרכאות כפולות</strong> <code class="inline">"$var"</code> — מרחיבות משתנים אך שומרות על רווחים (הכי בטוח).</li>
+          <li><strong>מרכאות בודדות</strong> <code class="inline">'$var'</code> — מילולי לגמרי, בלי הרחבה.</li>
+          <li><strong>ללא מרכאות</strong> <code class="inline">$var</code> — מסוכן: word splitting ו-globbing, שובר ערכים עם רווחים.</li>
+        </ul>
+        <p>כלל זהב: <strong>תמיד לעטוף משתנים במרכאות כפולות</strong> אלא אם יש סיבה טובה אחרת.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש3</span><span class="q-text">מה המשמעות של <code class="inline">set -euo pipefail</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><code class="inline">-e</code> — יציאה מיידית אם פקודה נכשלת.</li>
+          <li><code class="inline">-u</code> — שגיאה בשימוש במשתנה לא מוגדר.</li>
+          <li><code class="inline">-o pipefail</code> — ה-pipeline נכשל אם כל פקודה בו נכשלת, לא רק האחרונה.</li>
+        </ul>
+        <p>זו ה"חגורת בטיחות" הסטנדרטית בראש כל סקריפט רציני.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש4</span><span class="q-text">כתוב לולאה שעוברת על כל קבצי <code class="inline">.log</code> בתיקייה.</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>for f in /var/log/*.log; do
+  echo "Processing: $f"
+  wc -l "$f"
+done</pre>
+        <p>קריאת קובץ שורה-שורה בבטחה:</p>
+        <pre>while IFS= read -r line; do
+  echo "$line"
+done &lt; input.txt</pre>
+        <p><code class="inline">IFS=</code> ו-<code class="inline">-r</code> מונעים חיתוך רווחים ופרשנות backslash.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש5</span><span class="q-text">מה ההבדל בין <code class="inline">[ ]</code>, <code class="inline">[[ ]]</code> ו-<code class="inline">(( ))</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><code class="inline">[ ]</code> — test קלאסי (POSIX), דורש זהירות עם מרכאות.</li>
+          <li><code class="inline">[[ ]]</code> — גרסת bash משופרת: תומך ב-<code class="inline">&amp;&amp;</code>, <code class="inline">||</code>, <code class="inline">=~</code> (regex), בטוח יותר.</li>
+          <li><code class="inline">(( ))</code> — חישוב אריתמטי.</li>
+        </ul>
+        <pre>if [[ "$x" == a* ]]; then ... fi
+if (( count &gt; 10 )); then ... fi</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש6</span><span class="q-text">מהם <code class="inline">$?</code>, <code class="inline">$#</code>, <code class="inline">$@</code>, <code class="inline">$0</code>, <code class="inline">$1</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><code class="inline">$?</code> — קוד היציאה של הפקודה האחרונה (0=הצלחה).</li>
+          <li><code class="inline">$#</code> — מספר הארגומנטים.</li>
+          <li><code class="inline">"$@"</code> — כל הארגומנטים, כל אחד כמחרוזת נפרדת.</li>
+          <li><code class="inline">$0</code> — שם הסקריפט; <code class="inline">$1</code>,<code class="inline">$2</code> — ארגומנטים.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש7</span><span class="q-text">איך כותבים פונקציה ומחזירים ממנה ערך?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>greet() {
+  local name="$1"
+  echo "Hello, $name"      <span class="c"># "החזרת" ערך דרך stdout</span>
+}
+result="$(greet World)"    <span class="c"># לכידה</span>
+
+is_even() {
+  (( $1 % 2 == 0 ))        <span class="c"># return דרך קוד יציאה</span>
+}
+if is_even 4; then echo "even"; fi</pre>
+        <p><code class="inline">return</code> מחזיר רק קוד יציאה (0–255), לא מחרוזת. ערכים מחזירים ב-<code class="inline">echo</code> + command substitution.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש8</span><span class="q-text">מה ההבדל בין <code class="inline">$(cmd)</code> ל-backticks, ומה עדיף?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>שניהם מבצעים command substitution. <code class="inline">$(...)</code> עדיף: קריא יותר, ניתן לקינון בקלות, ופחות בעיות עם escaping.</p>
+        <pre>files="$(ls /tmp)"
+nested="$(echo "$(date)")"</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש9</span><span class="q-text">איך בודקים אם קובץ/תיקייה קיימים בסקריפט?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>[[ -f "$file" ]]   <span class="c"># קובץ רגיל קיים</span>
+[[ -d "$dir" ]]    <span class="c"># תיקייה קיימת</span>
+[[ -e "$path" ]]   <span class="c"># קיים (כל סוג)</span>
+[[ -r "$f" ]]      <span class="c"># קריא</span>
+[[ -s "$f" ]]      <span class="c"># קיים ולא ריק</span>
+[[ -z "$v" ]]      <span class="c"># מחרוזת ריקה</span>
+[[ -n "$v" ]]      <span class="c"># מחרוזת לא ריקה</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש10</span><span class="q-text">מהו <code class="inline">trap</code> ומתי משתמשים בו?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p><code class="inline">trap</code> תופס סיגנלים או אירועי יציאה כדי לבצע ניקוי (מחיקת קבצים זמניים, שחרור lock).</p>
+        <pre>tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT     <span class="c"># ניקוי בכל יציאה</span>
+trap 'echo "interrupted"; exit 1' INT TERM</pre>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ============ DIAGNOSTICS ============ -->
+  <section id="diag">
+    <div class="sec-head">
+      <span class="num">03</span>
+      <h2>דיאגנוסטיקה של המערכת</h2>
+      <span class="count">10 שאלות</span>
+    </div>
+    <p class="sec-desc">מה לעשות כשמשהו נתקע, איטי או קורס — CPU, זיכרון, דיסק, רשת ולוגים.</p>
+
+    <details>
+      <summary><span class="q-badge">ש1</span><span class="q-text">השרת איטי. מה הצעדים הראשונים לאבחון?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>גישה שיטתית — לבדוק את ארבעת המשאבים העיקריים:</p>
+        <ul>
+          <li><strong>CPU:</strong> <code class="inline">top</code> / <code class="inline">htop</code> — load average, תהליכים שאוכלים מעבד.</li>
+          <li><strong>זיכרון:</strong> <code class="inline">free -h</code> — האם יש swapping.</li>
+          <li><strong>דיסק I/O:</strong> <code class="inline">iostat -x 1</code>, <code class="inline">iotop</code> — האם הדיסק רווי.</li>
+          <li><strong>רשת:</strong> <code class="inline">ss -s</code>, <code class="inline">iftop</code>.</li>
+        </ul>
+        <p>ואז לצלול ללוגים: <code class="inline">dmesg</code>, <code class="inline">journalctl -xe</code>, <code class="inline">/var/log/</code>.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש2</span><span class="q-text">מה המשמעות של load average ב-<code class="inline">top</code>? מתי הוא "גבוה"?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>שלושת המספרים הם ממוצע תהליכים שרצים או ממתינים (כולל המתנה ל-I/O) ל-1, 5 ו-15 דקות. מנורמלים למספר הליבות: <strong>load של 4 על מערכת עם 4 ליבות = ניצול מלא (1.0 לליבה)</strong>. מעל מספר הליבות — יש תור והמערכת עמוסה.</p>
+        <pre>nproc        <span class="c"># מספר הליבות</span>
+uptime       <span class="c"># load average בקצרה</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש3</span><span class="q-text">איך בודקים צריכת זיכרון ומה זה swap? מה אומר <code class="inline">free -h</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>free -h
+#        total  used  free  shared  buff/cache  available</pre>
+        <p>העמודה החשובה היא <strong>available</strong> — כמה זיכרון זמין בפועל לאפליקציות (כולל שחרור cache). <code class="inline">buff/cache</code> הוא לרוב "טוב" — לינוקס משתמש בזיכרון פנוי למטמון. אם <code class="inline">swap</code> בשימוש כבד — המערכת חסרת RAM וביצועים נפגעים.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש4</span><span class="q-text">איך מוצאים איזה תהליך תופס פורט מסוים?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>ss -tulpn | grep :80       <span class="c"># מודרני, מהיר</span>
+lsof -i :80                <span class="c"># אילו תהליכים על הפורט</span>
+netstat -tulpn | grep :80  <span class="c"># ישן יותר</span></pre>
+        <p><code class="inline">-t</code> TCP, <code class="inline">-u</code> UDP, <code class="inline">-l</code> listening, <code class="inline">-p</code> process, <code class="inline">-n</code> מספרים במקום שמות.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש5</span><span class="q-text">איך בודקים חיבוריות רשת ואיפה "נשברת" הדרך ליעד?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>ping -c4 8.8.8.8          <span class="c"># קישוריות בסיסית</span>
+traceroute example.com    <span class="c"># איפה בדרך זה נתקע</span>
+mtr example.com           <span class="c"># traceroute + ping רציף</span>
+dig example.com           <span class="c"># בדיקת DNS</span>
+curl -v https://host      <span class="c"># בדיקת HTTP/TLS מפורטת</span></pre>
+        <p>סדר אבחון טוב: קישוריות (ping) → שם (dig) → נתיב (traceroute) → שכבת אפליקציה (curl).</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש6</span><span class="q-text">כיצד צופים בלוגים בזמן אמת ומחפשים בהם?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tail -f /var/log/syslog           <span class="c"># מעקב חי</span>
+tail -n 100 app.log               <span class="c"># 100 שורות אחרונות</span>
+journalctl -u nginx -f            <span class="c"># לוג של שירות systemd</span>
+journalctl --since "10 min ago"
+grep -i error app.log | tail</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש7</span><span class="q-text">"No space left on device" אבל <code class="inline">df</code> מראה מקום פנוי. מה קורה?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>שני חשודים נפוצים:</p>
+        <ul>
+          <li><strong>אוזל ה-inodes</strong> (הרבה קבצים קטנים) — לבדוק עם <code class="inline">df -i</code>.</li>
+          <li><strong>קובץ שנמחק אך עדיין פתוח</strong> ע"י תהליך — השטח לא משוחרר עד שהתהליך נסגר. לבדוק עם <code class="inline">lsof | grep deleted</code>.</li>
+        </ul>
+        <pre>df -i                     <span class="c"># ניצול inodes</span>
+lsof +L1                  <span class="c"># קבצים מחוקים שעדיין פתוחים</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש8</span><span class="q-text">איך בודקים אם שירות (service) רץ ואיך מפעילים/מפסיקים אותו?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>systemctl status nginx
+systemctl start|stop|restart nginx
+systemctl enable nginx     <span class="c"># הפעלה אוטומטית באתחול</span>
+systemctl is-active nginx
+journalctl -u nginx</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש9</span><span class="q-text">כיצד תאבחן תהליך שתקוע או צורך CPU גבוה?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>top -o %CPU               <span class="c"># מיון לפי CPU</span>
+ps -eo pid,ppid,%cpu,%mem,cmd --sort=-%cpu | head
+strace -p &lt;pid&gt;            <span class="c"># באילו קריאות מערכת הוא תקוע</span>
+cat /proc/&lt;pid&gt;/status</pre>
+        <p><code class="inline">strace</code> מראה אם התהליך תקוע בהמתנה ל-I/O, ל-lock או ל-syscall מסוים.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש10</span><span class="q-text">מהו OOM Killer וכיצד יודעים שהוא הרג תהליך?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p>כש-RAM אוזל לחלוטין, הקרנל מפעיל את <strong>Out-Of-Memory Killer</strong> שהורג תהליך כדי לשחרר זיכרון. הראיות נמצאות ב-kernel log:</p>
+        <pre>dmesg | grep -i "killed process"
+journalctl -k | grep -i oom</pre>
+        <p>פתרונות: להוסיף RAM/swap, להגביל צריכה (cgroups/limits), או לתקן דליפת זיכרון.</p>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ============ SED / AWK ============ -->
+  <section id="sedawk">
+    <div class="sec-head">
+      <span class="num">04</span>
+      <h2>sed / awk</h2>
+      <span class="count">9 שאלות</span>
+    </div>
+    <p class="sec-desc">עיבוד טקסט שורה-שורה: החלפות, סינון, חילוץ שדות וצבירה.</p>
+
+    <details>
+      <summary><span class="q-badge">ש1</span><span class="q-text">מה ההבדל המהותי בין <code class="inline">sed</code> ל-<code class="inline">awk</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><strong>sed</strong> — stream editor להחלפות ועריכות טקסט פשוטות (חפש-החלף, מחיקת שורות).</li>
+          <li><strong>awk</strong> — שפת עיבוד מבוססת-שדות, חזקה יותר: מפצלת שורה לעמודות, תומכת במשתנים, תנאים, חישובים וצבירה.</li>
+        </ul>
+        <p>כלל אצבע: החלפת מחרוזת → sed; עבודה עם עמודות/חישוב → awk.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש2</span><span class="q-text">כיצד מבצעים חפש-והחלף עם <code class="inline">sed</code>, כולל במקום (in-place)?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>sed 's/old/new/'  file       <span class="c"># החלפה ראשונה בכל שורה</span>
+sed 's/old/new/g' file       <span class="c"># כל המופעים (global)</span>
+sed 's/old/new/gi' file      <span class="c"># גם ללא תלות אותיות</span>
+sed -i 's/old/new/g' file    <span class="c"># עריכה בקובץ עצמו</span>
+sed -i.bak 's/old/new/g' f   <span class="c"># עם גיבוי f.bak</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש3</span><span class="q-text">איך מוחקים או מדפיסים שורות מסוימות ב-<code class="inline">sed</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>sed '3d' file           <span class="c"># מחיקת שורה 3</span>
+sed '2,5d' file         <span class="c"># מחיקת שורות 2–5</span>
+sed '/^#/d' file        <span class="c"># מחיקת שורות הערה</span>
+sed '/^$/d' file        <span class="c"># מחיקת שורות ריקות</span>
+sed -n '10,20p' file    <span class="c"># הדפסת שורות 10–20 בלבד</span></pre>
+        <p><code class="inline">-n</code> מכבה הדפסה אוטומטית; <code class="inline">p</code> מדפיס במפורש.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש4</span><span class="q-text">איך מחלצים עמודה מסוימת עם <code class="inline">awk</code>? מה הם <code class="inline">$1</code>, <code class="inline">$NF</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>awk '{print $1}' file        <span class="c"># עמודה ראשונה</span>
+awk '{print $1, $3}' file    <span class="c"># עמודות 1 ו-3</span>
+awk '{print $NF}' file       <span class="c"># העמודה האחרונה</span>
+awk '{print NF}' file        <span class="c"># מספר העמודות בשורה</span></pre>
+        <p><code class="inline">$0</code>=כל השורה, <code class="inline">NF</code>=מספר השדות, <code class="inline">NR</code>=מספר השורה הנוכחית.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש5</span><span class="q-text">איך משנים את מפריד השדות (delimiter) ב-<code class="inline">awk</code>, למשל ל-CSV?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>awk -F',' '{print $2}' data.csv      <span class="c"># מפריד פסיק</span>
+awk -F':' '{print $1}' /etc/passwd   <span class="c"># שמות משתמשים</span>
+awk 'BEGIN{FS=":"; OFS="|"} {print $1,$3}' /etc/passwd</pre>
+        <p><code class="inline">FS</code>=מפריד קלט, <code class="inline">OFS</code>=מפריד פלט.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש6</span><span class="q-text">איך מסננים שורות לפי תנאי ב-<code class="inline">awk</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>awk '$3 &gt; 100' file                 <span class="c"># עמודה 3 גדולה מ-100</span>
+awk '/error/ {print $0}' log        <span class="c"># שורות עם "error"</span>
+awk '$1=="GET" {print $7}' access   <span class="c"># לפי ערך שדה</span>
+awk 'NR &gt; 1' file                   <span class="c"># דילוג על שורת כותרת</span>
+awk 'length($0) &gt; 80' file          <span class="c"># שורות ארוכות</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש7</span><span class="q-text">איך סוכמים עמודה או מחשבים ממוצע עם <code class="inline">awk</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>awk '{sum += $1} END {print sum}' file
+awk '{sum += $1} END {print sum/NR}' file   <span class="c"># ממוצע</span>
+awk '{print; total += $2} END {print "Total:", total}' file</pre>
+        <p><code class="inline">BEGIN</code> רץ לפני השורות, <code class="inline">END</code> אחרי כולן — מקום טבעי להדפסת סיכומים.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש8</span><span class="q-text">איך סופרים ערכים ייחודיים ותדירות (word/IP count) עם <code class="inline">awk</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>awk '{count[$1]++} END {for (ip in count) print count[ip], ip}' access.log \
+  | sort -rn | head</pre>
+        <p>מערכים אסוציאטיביים הם הכוח של awk: מפתח = הערך, הערך = מונה. דפוס קלאסי לניתוח לוגים (ה-IP-ים שהכי הרבה פנו).</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש9</span><span class="q-text">דוגמה מעשית: מהלוג חלץ את כל ה-IP שהחזירו שגיאת 404.</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre><span class="c"># פורמט access log סטנדרטי: IP בעמודה 1, קוד סטטוס בעמודה 9</span>
+awk '$9 == 404 {print $1}' access.log | sort | uniq -c | sort -rn</pre>
+        <p>זה משלב awk (סינון + חילוץ שדה) עם <code class="inline">sort | uniq -c</code> לספירה — תרגיל ראיון נפוץ מאוד.</p>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ============ TSHARK ============ -->
+  <section id="tshark">
+    <div class="sec-head">
+      <span class="num">05</span>
+      <h2>tshark — ניתוח תעבורת רשת</h2>
+      <span class="count">9 שאלות</span>
+    </div>
+    <p class="sec-desc">ה-CLI של Wireshark: לכידה, פילטרים, חילוץ שדות וניתוח תעבורה מתוך הטרמינל.</p>
+
+    <details>
+      <summary><span class="q-badge">ש1</span><span class="q-text">מהו <code class="inline">tshark</code> וכיצד הוא קשור ל-Wireshark ו-<code class="inline">tcpdump</code>?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <p><code class="inline">tshark</code> הוא <strong>גרסת שורת הפקודה של Wireshark</strong> — אותו מנוע פענוח פרוטוקולים (dissectors), ללא ממשק גרפי. לעומת <code class="inline">tcpdump</code> הוא מבין הרבה יותר פרוטוקולים ברמת האפליקציה ומאפשר display filters עשירים. מתאים לשרתים ללא GUI ולאוטומציה בסקריפטים.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש2</span><span class="q-text">איך מתחילים לכידה בסיסית על ממשק מסוים?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tshark -D                 <span class="c"># רשימת ממשקים זמינים</span>
+tshark -i eth0            <span class="c"># לכידה חיה על eth0</span>
+tshark -i eth0 -c 100     <span class="c"># עצירה אחרי 100 חבילות</span>
+tshark -i eth0 -w cap.pcap <span class="c"># כתיבה לקובץ</span></pre>
+        <p>לכידה דורשת לרוב הרשאות root או חברות בקבוצת <code class="inline">wireshark</code>.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש3</span><span class="q-text">מה ההבדל בין capture filter (<code class="inline">-f</code>) ל-display filter (<code class="inline">-Y</code>)?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <ul>
+          <li><strong>Capture filter</strong> (<code class="inline">-f</code>, תחביר BPF כמו tcpdump) — מסנן <em>לפני</em> הלכידה; חבילות שלא עוברות לא נשמרות כלל. יעיל לתעבורה גבוהה.</li>
+          <li><strong>Display filter</strong> (<code class="inline">-Y</code>, תחביר Wireshark) — מסנן <em>אחרי</em> הלכידה/בעת הצגה; עשיר וגמיש הרבה יותר.</li>
+        </ul>
+        <pre>tshark -i eth0 -f "tcp port 443"      <span class="c"># capture (BPF)</span>
+tshark -r cap.pcap -Y "http.response.code == 404"  <span class="c"># display</span></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש4</span><span class="q-text">איך קוראים קובץ pcap קיים ומסננים אותו?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tshark -r capture.pcap
+tshark -r capture.pcap -Y "ip.addr == 10.0.0.5"
+tshark -r capture.pcap -Y "dns"
+tshark -r capture.pcap -Y "tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0"</pre>
+        <p><code class="inline">-r</code> קורא מקובץ במקום מלכידה חיה — שימושי לניתוח offline.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש5</span><span class="q-text">איך מחלצים שדות ספציפיים לפלט מסודר (למשל IP מקור ויעד)?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tshark -r cap.pcap -T fields \
+  -e frame.time -e ip.src -e ip.dst -e tcp.dstport \
+  -E header=y -E separator=,</pre>
+        <p><code class="inline">-T fields</code> + <code class="inline">-e</code> (שדה לכל אחד) מפיקים פלט דמוי-CSV קל לעיבוד עם awk או טעינה לכלי אחר. <code class="inline">-E separator=,</code> קובע מפריד.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש6</span><span class="q-text">איך מסננים לפי פרוטוקול או כתובת/פורט?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tshark -r cap.pcap -Y "http"
+tshark -r cap.pcap -Y "tls.handshake.type == 1"   <span class="c"># Client Hello</span>
+tshark -r cap.pcap -Y "ip.src == 192.168.1.10"
+tshark -r cap.pcap -Y "tcp.port == 22"
+tshark -r cap.pcap -Y "dns.qry.name contains \"example\""</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש7</span><span class="q-text">איך מפיקים סטטיסטיקות עם <code class="inline">-z</code> (למשל פרוטוקולים או שיחות)?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tshark -r cap.pcap -q -z io,phs            <span class="c"># היררכיית פרוטוקולים</span>
+tshark -r cap.pcap -q -z conv,tcp          <span class="c"># שיחות TCP</span>
+tshark -r cap.pcap -q -z endpoints,ip      <span class="c"># סיכום לפי IP</span>
+tshark -r cap.pcap -q -z http,tree         <span class="c"># סטטיסטיקת HTTP</span></pre>
+        <p><code class="inline">-q</code> משתיק פלט חבילות כדי שיודפס רק הדוח.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש8</span><span class="q-text">כיצד תזהה handshake של TCP (SYN/SYN-ACK/ACK) ב-tshark?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre>tshark -r cap.pcap -Y "tcp.flags.syn == 1"
+<span class="c"># SYN בלבד (בקשת חיבור):</span>
+tshark -r cap.pcap -Y "tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0"
+<span class="c"># איפוסים — יכולים להעיד על פורט סגור:</span>
+tshark -r cap.pcap -Y "tcp.flags.reset == 1"</pre>
+        <p>שימושי לאבחון בעיות חיבור: לראות אם ה-SYN יוצא, אם חוזר SYN-ACK, או אם מתקבל RST.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="q-badge">ש9</span><span class="q-text">תרחיש: שאילתות DNS איטיות. איך תשתמש ב-tshark כדי לחקור?</span><span class="chev">▾</span></summary>
+      <div class="answer">
+        <pre><span class="c"># לכידת כל תעבורת DNS עם חותמות זמן</span>
+tshark -i eth0 -f "udp port 53" -T fields \
+  -e frame.time_relative -e dns.qry.name -e dns.flags.response
+
+<span class="c"># מקובץ: לזווג שאילתות לתשובות ולראות השהיות</span>
+tshark -r cap.pcap -Y "dns" -T fields \
+  -e dns.id -e dns.time -e dns.qry.name</pre>
+        <p><code class="inline">dns.time</code> הוא שדה מחושב של Wireshark — הזמן בין שאילתה לתשובה, בדיוק מה שצריך כדי לאתר resolvers איטיים.</p>
+      </div>
+    </details>
+
+  </section>
+
+  <footer>
+    50 שאלות ב-5 תחומים · לחצו על שאלה לפתיחת התשובה · הכנה לראיונות Linux / DevOps / SysAdmin
+  </footer>
+</main>
