@@ -1,8 +1,4 @@
-"""
-zlib.py - pure-Python stand-in for the missing zlib module on the board.
-Provides adler32, compress, decompress (stored blocks only).
-Workaround until the board image is rebuilt with zlib.
-"""
+"""zlib.py - pure-Python stand-in for the missing zlib module on the board."""
 import struct
 
 __version__ = "shim-1.0"

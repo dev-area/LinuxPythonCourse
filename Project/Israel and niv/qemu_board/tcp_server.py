@@ -1,38 +1,22 @@
 import socket
 
-HOST = "0.0.0.0"
-# 0.0.0.0 = להקשיב על כל כרטיסי הרשת של הלוח
-
-PORT = 5000
-# הפורט של ערוץ Control, לפי המסמך של לירן
+HOST = "0.0.0.0"   # listen on all interfaces of the board
+PORT = 5000        # Control channel
 
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-# יוצרים socket: AF_INET = רשת עם IP, SOCK_STREAM = TCP
-
 server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-# מאפשר להריץ שוב מיד אחרי עצירה, בלי השגיאה "Address already in use"
-
 server.bind((HOST, PORT))
-# "תופס" את פורט 5000
-
 server.listen()
-# מתחיל להקשיב לחיבורים. לקוחות שמגיעים בזמן שהשרת עסוק מחכים בתור
-
-print(f"TCP server listening on port {PORT}")
+print(f"TCP server listening on {HOST}:{PORT}")
 
 while True:
-    # לולאה אינסופית: השרת מטפל בלקוח אחרי לקוח
-
-    conn, addr = server.accept()
-    # מחכה עד שלקוח מתחבר. conn = הערוץ ללקוח הזה, addr = הכתובת שלו
+    conn, addr = server.accept()          # wait for a client
     print("Connected:", addr)
-
-    while data := conn.recv(1024):
-        # מקבל הודעה אחרי הודעה, עד שהלקוח סוגר (recv מחזיר b"")
+    while True:
+        data = conn.recv(1024)            # b"" means the client closed
+        if not data:
+            break
         print("Received:", data)
-        conn.sendall(data)
-        # מחזיר ללקוח בדיוק את מה שהוא שלח (echo)
-
+        conn.sendall(data)                # echo back
     conn.close()
-    # סוגר את החיבור עם הלקוח הזה, וחוזר לחכות ללקוח הבא
     print("Closed:", addr)
