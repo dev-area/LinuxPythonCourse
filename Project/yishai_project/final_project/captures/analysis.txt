@@ -1,0 +1,147 @@
+rest    GET    /alive                    -> 200
+rest    GET    /temperature              -> 200
+rest    GET    /rtc                      -> 200
+rest    GET    /memory                   -> 200
+rest    GET    /cpu                      -> 200
+rest    GET    /storage                  -> 200
+rest    GET    /alerts                   -> 200
+rest    GET    /alerts?since=999999      -> 200
+rest    GET    /alerts?since=abc         -> 400
+rest    GET    /nothing                  -> 404
+rest    POST   /alive                    -> 405
+rest    POST   /temperature              -> 405
+rest    POST   /alerts                   -> 405
+rest    PUT    /alive                    -> 405
+rest    PUT    /temperature              -> 405
+rest    PUT    /alerts                   -> 405
+rest    DELETE /alive                    -> 405
+rest    DELETE /temperature              -> 405
+rest    DELETE /alerts                   -> 405
+rest    PATCH  /alive                    -> 405
+rest    PATCH  /temperature              -> 405
+rest    PATCH  /alerts                   -> 405
+rest    GET    /alerts                   -> 200
+rest    GET    /alerts?since=2           -> 200
+rest    GET    /alerts                   -> 200
+rest    GET    /alerts?since=3           -> 200
+rest    GET    /alerts                   -> 200
+rest    GET    /alerts?since=3           -> 200
+rest    GET    /alerts                   -> 200
+rest    GET    /alerts?since=4           -> 200
+rest    GET    /alive                    -> 200
+rest    GET    /temperature              -> 200
+rest    GET    /rtc                      -> 200
+rest    GET    /memory                   -> 200
+rest    GET    /cpu                      -> 200
+rest    GET    /storage                  -> 200
+rest    GET    /alerts                   -> 200
+rest    GET    /alive                    -> 200
+rest    GET    /temperature              -> 200
+rest    GET    /rtc                      -> 200
+rest    GET    /memory                   -> 200
+rest    GET    /cpu                      -> 200
+rest    GET    /storage                  -> 200
+rest    GET    /alerts                   -> 200
+tcp     ALIVE  =>  ALIVE reply OK
+tcp     ALIVE  =>  ALIVE reply BAD_PAYLOAD
+tcp     GET_SENSOR sensor=0  =>  GET_SENSOR reply NO_SENSOR
+tcp     GET_SENSOR sensor=99  =>  GET_SENSOR reply NO_SENSOR
+tcp     GET_SENSOR  =>  GET_SENSOR reply BAD_PAYLOAD
+tcp     GET_SENSOR  =>  GET_SENSOR reply BAD_PAYLOAD
+tcp     SET_LIMITS sensor=1 lower=-400 upper=850  =>  SET_LIMITS reply OK
+tcp     SET_LIMITS sensor=1 lower=-1000 upper=-5  =>  SET_LIMITS reply OK
+tcp     SET_LIMITS sensor=1 lower=-400 upper=850  =>  SET_LIMITS reply OK
+tcp     SET_LIMITS sensor=77 lower=0 upper=10  =>  SET_LIMITS reply NO_SENSOR
+tcp     SET_LIMITS sensor=1 lower=10 upper=0  =>  SET_LIMITS reply BAD_PAYLOAD
+tcp     SET_LIMITS  =>  SET_LIMITS reply BAD_PAYLOAD
+tcp     SET_LIMITS  =>  SET_LIMITS reply BAD_PAYLOAD
+tcp     0x7f  =>  0x7f reply UNKNOWN_CMD
+tcp     0x00  =>  0x00 reply UNKNOWN_CMD
+tcp     ALIVE  (BAD CRC)  =>  ALIVE reply BAD_CRC
+tcp     GET_SENSOR sensor=1  (BAD CRC)  =>  GET_SENSOR reply BAD_CRC
+tcp     SET_LIMITS sensor=0 lower=0 upper=0  (BAD CRC)  =>  SET_LIMITS reply BAD_CRC
+tcp     GET_SENSOR sensor=1  =>  GET_SENSOR reply OK sensor=1 value=242
+tcp     GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=848
+tcp     GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+tcp     GET_SENSOR sensor=4  =>  GET_SENSOR reply OK sensor=4 value=9
+tcp     GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+tcp     GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=848
+tcp     ALIVE  =>  ALIVE reply OK
+tcp     GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+tcp     ALIVE  =>  ALIVE reply OK
+tcp     ALIVE  =>  ALIVE reply OK
+tcp     SET_LIMITS sensor=5 lower=101 upper=102  =>  SET_LIMITS reply OK
+tcp     GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+tcp     SET_LIMITS sensor=5 lower=0 upper=100  =>  SET_LIMITS reply OK
+tcp     GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+tcp     ALIVE  =>  ALIVE reply OK
+tcp     GET_SENSOR sensor=1  =>  GET_SENSOR reply OK sensor=1 value=236
+tcp     GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=849
+tcp     GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+tcp     GET_SENSOR sensor=4  =>  GET_SENSOR reply OK sensor=4 value=24
+tcp     GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+tcp     ALIVE  =>  ALIVE reply OK
+tcp     GET_SENSOR sensor=1  =>  GET_SENSOR reply OK sensor=1 value=232
+tcp     GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=849
+tcp     GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+tcp     GET_SENSOR sensor=4  =>  GET_SENSOR reply OK sensor=4 value=24
+tcp     GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+serial  ALIVE  =>  ALIVE reply OK
+serial  ALIVE  =>  ALIVE reply BAD_PAYLOAD
+serial  GET_SENSOR sensor=0  =>  GET_SENSOR reply NO_SENSOR
+serial  GET_SENSOR sensor=99  =>  GET_SENSOR reply NO_SENSOR
+serial  GET_SENSOR  =>  GET_SENSOR reply BAD_PAYLOAD
+serial  GET_SENSOR  =>  GET_SENSOR reply BAD_PAYLOAD
+serial  SET_LIMITS sensor=1 lower=-400 upper=850  =>  SET_LIMITS reply OK
+serial  SET_LIMITS sensor=1 lower=-1000 upper=-5  =>  SET_LIMITS reply OK
+serial  SET_LIMITS sensor=1 lower=-400 upper=850  =>  SET_LIMITS reply OK
+serial  SET_LIMITS sensor=77 lower=0 upper=10  =>  SET_LIMITS reply NO_SENSOR
+serial  SET_LIMITS sensor=1 lower=10 upper=0  =>  SET_LIMITS reply BAD_PAYLOAD
+serial  SET_LIMITS  =>  SET_LIMITS reply BAD_PAYLOAD
+serial  SET_LIMITS  =>  SET_LIMITS reply BAD_PAYLOAD
+serial  0x7f  =>  0x7f reply UNKNOWN_CMD
+serial  0x00  =>  0x00 reply UNKNOWN_CMD
+serial  ALIVE  (BAD CRC)  =>  ALIVE reply BAD_CRC
+serial  GET_SENSOR sensor=1  (BAD CRC)  =>  GET_SENSOR reply BAD_CRC
+serial  SET_LIMITS sensor=0 lower=0 upper=0  (BAD CRC)  =>  SET_LIMITS reply BAD_CRC
+serial  GET_SENSOR sensor=1  =>  GET_SENSOR reply OK sensor=1 value=240
+serial  GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=849
+serial  GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+serial  GET_SENSOR sensor=4  =>  GET_SENSOR reply OK sensor=4 value=9
+serial  GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+serial  GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=849
+serial  ALIVE  =>  ALIVE reply OK
+serial  GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+serial  ALIVE  =>  ALIVE reply OK
+serial  ALIVE  =>  ALIVE reply OK
+serial  SET_LIMITS sensor=5 lower=101 upper=102  =>  SET_LIMITS reply OK
+serial  GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+serial  SET_LIMITS sensor=5 lower=0 upper=100  =>  SET_LIMITS reply OK
+serial  GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+serial  ALIVE  =>  ALIVE reply OK
+serial  GET_SENSOR sensor=1  =>  GET_SENSOR reply OK sensor=1 value=236
+serial  GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=849
+serial  GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+serial  GET_SENSOR sensor=4  =>  GET_SENSOR reply OK sensor=4 value=24
+serial  GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+serial  ALIVE  =>  ALIVE reply OK
+serial  GET_SENSOR sensor=1  =>  GET_SENSOR reply OK sensor=1 value=232
+serial  GET_SENSOR sensor=2  =>  GET_SENSOR reply OK sensor=2 value=849
+serial  GET_SENSOR sensor=3  =>  GET_SENSOR reply OK sensor=3 value=8
+serial  GET_SENSOR sensor=4  =>  GET_SENSOR reply OK sensor=4 value=24
+serial  GET_SENSOR sensor=5  =>  GET_SENSOR reply OK sensor=5 value=41
+
+Summary:
+  http 200                 30
+  http 400                 1
+  http 404                 1
+  http 405                 12
+  requests with bad CRC    6
+  serial requests          44
+  status BAD_CRC           6
+  status BAD_PAYLOAD       12
+  status NO_SENSOR         6
+  status OK                60
+  status UNKNOWN_CMD       4
+  tcp requests             44
+Problems: none
