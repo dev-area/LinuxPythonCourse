@@ -1,0 +1,16 @@
+test_alive_wire_format (test_project.ProjectTests.test_alive_wire_format) ... ok
+test_bad_crc (test_project.ProjectTests.test_bad_crc) ... ok
+test_capture_parser_reassembly (test_project.ProjectTests.test_capture_parser_reassembly) ... ok
+test_crc_known_vector (test_project.ProjectTests.test_crc_known_vector) ... ok
+test_get_sensor (test_project.ProjectTests.test_get_sensor) ... ok
+test_http_if_flask_installed (test_project.ProjectTests.test_http_if_flask_installed) ... ok
+test_limits_and_alerts (test_project.ProjectTests.test_limits_and_alerts) ... ok
+test_partial_and_combined_frames (test_project.ProjectTests.test_partial_and_combined_frames) ... ok
+test_status_codes (test_project.ProjectTests.test_status_codes) ... Control error: test
+ok
+test_tcp_and_serial_shared_state (test_transport.TransportTests.test_tcp_and_serial_shared_state) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.263s
+
+OK

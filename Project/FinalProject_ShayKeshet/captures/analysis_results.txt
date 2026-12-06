@@ -1,0 +1,82 @@
+TCP Control stream=0 request: Alive CMD=0x01 LEN=0 CRC=OK payload=
+TCP Control stream=0 response: Alive CMD=0x81 LEN=1 CRC=OK status=0 payload=00
+TCP Control stream=1 request: Get Sensor Value CMD=0x02 LEN=1 CRC=OK payload=00
+TCP Control stream=1 response: Get Sensor Value CMD=0x82 LEN=4 CRC=OK status=0 payload=000001a4
+Serial Control stream=10 request: Alive CMD=0x01 LEN=0 CRC=OK payload=
+Serial Control stream=10 response: Alive CMD=0x81 LEN=1 CRC=OK status=0 payload=00
+Serial Control stream=11 request: Get Sensor Value CMD=0x02 LEN=1 CRC=OK payload=00
+Serial Control stream=11 response: Get Sensor Value CMD=0x82 LEN=4 CRC=OK status=0 payload=000001a4
+Serial Control stream=12 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0000000320
+Serial Control stream=12 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=0 payload=00
+Serial Control stream=13 request: Alive CMD=0x01 LEN=0 CRC=BAD payload=
+Serial Control stream=13 response: Alive CMD=0x81 LEN=1 CRC=OK status=2 payload=02
+Serial Control stream=14 request: Unknown CMD=0x40 LEN=0 CRC=OK payload=
+Serial Control stream=14 response: Unknown CMD=0xC0 LEN=1 CRC=OK status=1 payload=01
+Serial Control stream=15 request: Get Sensor Value CMD=0x02 LEN=0 CRC=OK payload=
+Serial Control stream=15 response: Get Sensor Value CMD=0x82 LEN=1 CRC=OK status=3 payload=03
+Serial Control stream=16 request: Alive CMD=0x01 LEN=1 CRC=OK payload=00
+Serial Control stream=16 response: Alive CMD=0x81 LEN=1 CRC=OK status=3 payload=03
+Serial Control stream=17 request: Get Sensor Value CMD=0x02 LEN=1 CRC=OK payload=ff
+Serial Control stream=17 response: Get Sensor Value CMD=0x82 LEN=1 CRC=OK status=4 payload=04
+Serial Control stream=18 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=ff00000320
+Serial Control stream=18 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=4 payload=04
+Serial Control stream=19 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0003200000
+Serial Control stream=19 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=3 payload=03
+TCP Control stream=2 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0000000320
+TCP Control stream=2 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=0 payload=00
+TCP Control stream=3 request: Alive CMD=0x01 LEN=0 CRC=BAD payload=
+TCP Control stream=3 response: Alive CMD=0x81 LEN=1 CRC=OK status=2 payload=02
+Serial Control stream=34 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0080007fff
+Serial Control stream=34 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=0 payload=00
+TCP Control stream=36 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0080008ad0
+TCP Control stream=36 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=0 payload=00
+Serial Control stream=38 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0000000320
+Serial Control stream=38 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=0 payload=00
+TCP Control stream=4 request: Unknown CMD=0x40 LEN=0 CRC=OK payload=
+TCP Control stream=4 response: Unknown CMD=0xC0 LEN=1 CRC=OK status=1 payload=01
+TCP Control stream=5 request: Get Sensor Value CMD=0x02 LEN=0 CRC=OK payload=
+TCP Control stream=5 response: Get Sensor Value CMD=0x82 LEN=1 CRC=OK status=3 payload=03
+TCP Control stream=6 request: Alive CMD=0x01 LEN=1 CRC=OK payload=00
+TCP Control stream=6 response: Alive CMD=0x81 LEN=1 CRC=OK status=3 payload=03
+TCP Control stream=7 request: Get Sensor Value CMD=0x02 LEN=1 CRC=OK payload=ff
+TCP Control stream=7 response: Get Sensor Value CMD=0x82 LEN=1 CRC=OK status=4 payload=04
+TCP Control stream=8 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=ff00000320
+TCP Control stream=8 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=4 payload=04
+TCP Control stream=9 request: Set Sensor Limits CMD=0x03 LEN=5 CRC=OK payload=0003200000
+TCP Control stream=9 response: Set Sensor Limits CMD=0x83 LEN=1 CRC=OK status=3 payload=03
+
+HTTP Monitor:
+Frame 336 stream=20: GET /alive
+Frame 340 stream=20: HTTP 200
+Frame 346 stream=21: GET /temperature
+Frame 352 stream=21: HTTP 200
+Frame 358 stream=22: GET /rtc
+Frame 364 stream=22: HTTP 200
+Frame 370 stream=23: GET /memory
+Frame 376 stream=23: HTTP 200
+Frame 382 stream=24: GET /cpu
+Frame 388 stream=24: HTTP 200
+Frame 394 stream=25: GET /storage
+Frame 400 stream=25: HTTP 200
+Frame 406 stream=26: GET /alerts?since=0
+Frame 412 stream=26: HTTP 200
+Frame 418 stream=27: POST /temperature
+Frame 428 stream=28: PUT /temperature
+Frame 430 stream=27: HTTP 405
+Frame 435 stream=28: HTTP 405
+Frame 440 stream=29: DELETE /temperature
+Frame 448 stream=30: PATCH /temperature
+Frame 450 stream=29: HTTP 405
+Frame 458 stream=31: HEAD /temperature
+Frame 460 stream=30: HTTP 405
+Frame 462 stream=31: HTTP 405
+Frame 468 stream=32: OPTIONS /temperature
+Frame 478 stream=33: GET /alerts?since=abc
+Frame 480 stream=32: HTTP 405
+Frame 490 stream=33: HTTP 400
+Frame 514 stream=35: GET /alerts?since=0
+Frame 518 stream=35: HTTP 200
+Frame 534 stream=37: GET /alerts?since=1
+Frame 540 stream=37: HTTP 200
+
+Summary: {'frames': 46, 'valid': 44, 'bad_crc': 2} HTTP messages: 32
