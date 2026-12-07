@@ -1,29 +1,38 @@
 import os
 import tty
+from handler import handle_message
 
 PORT = "/dev/ttyAMA0"
 
 serial_port = os.open(PORT, os.O_RDWR)
-
-# Disable terminal processing and echo
 tty.setraw(serial_port)
 
 print("Serial Server started")
 
-try:
-    while True:
+buffer = b''
 
-        message = os.read(serial_port, 1024)
+while True:
+    data = os.read(serial_port, 1024)
+    buffer += data
 
-        if b"PING" in message:
-            print("Received PING")
+    while len(buffer) >= 7:
 
-            os.write(serial_port, b"PONG\n")
+        if buffer[:2] != b'\xAA\x55':
+            buffer = buffer[1:]
+            continue
 
-            print("Sent PONG")
+        length = int.from_bytes(buffer[3:5], "big")
 
-except KeyboardInterrupt:
-    print("\nServer stopped")
+        if len(buffer) < length + 7:
+            break
 
-finally:
-    os.close(serial_port)
+        message = buffer[:length + 7]
+        buffer = buffer[length + 7:]
+
+        print("Received:", message.hex())
+
+        response = handle_message(message)
+
+        if response is not None:
+            os.write(serial_port, response)
+            print("Sent:", response.hex())

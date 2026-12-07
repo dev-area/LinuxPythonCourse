@@ -1,46 +1,50 @@
 import socket
+from handler import handle_message
 
-# QEMU IP and port
 HOST = "0.0.0.0"
 PORT = 5000
 
-# Create TCP socket
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-# Allow reuse of the port
 server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
-# Bind server to IP and port
 server.bind((HOST, PORT))
-
-# Start listening for connections
-server.listen(1)
+server.listen()
 
 print("TCP Server is waiting for connection...")
 
-try:
-    while True:
+while True:
+    client, address = server.accept()
 
-        # Wait for client
-        client, address = server.accept()
+    print("Client connected:", address)
 
-        print("Client connected:", address)
+    try:
+        message = b''
 
-        # Receive message
-        message = client.recv(1024)
+        while len(message) < 5:
+            data = client.recv(5 - len(message))
+            if not data:
+                break
+            message += data
 
-        print("Received:", message.decode())
+        if len(message) == 5:
+            length = int.from_bytes(message[3:5], "big")
 
-        # Send response
-        client.sendall(b"PONG")
+            while len(message) < length + 7:
+                data = client.recv(length + 7 - len(message))
+                if not data:
+                    break
+                message += data
 
-        print("Sent PONG")
+            print("Received:", message.hex())
 
-        # Close client connection
+            response = handle_message(message)
+
+            if response is not None:
+                client.sendall(response)
+                print("Sent:", response.hex())
+
+    except Exception as error:
+        print("Error:", error)
+
+    finally:
         client.close()
-
-except KeyboardInterrupt:
-    print("\nServer stopped")
-
-finally:
-    server.close()
