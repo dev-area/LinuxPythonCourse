@@ -1,62 +1,53 @@
-# GilAndMoriProject
+# Gil & Mori - Final Project
 
-Final project - Linux and Python course.
+פרויקט סיום קורס Linux & Python.
 
-The client runs on Debian and communicates with an ARM QEMU board using TCP (port 5000) and Serial over TCP (port 5002).
+בפרויקט בנינו מערכת תקשורת בין Debian ל־QEMU באמצעות TCP ותקשורת טורית (Serial).
 
-## Project structure
+## מבנה הפרויקט
 
-- `final/` - final client, servers and binary protocol.
-- `scripts/` - QEMU and server startup scripts.
-- `initial/` - initial TCP and Serial clients.
-- `captures/` - recorded traffic.
-- `tools/` - PCAP analysis script.
+- `initial` – קוד התקשורת הראשוני.
+- `final` – קוד הפרויקט הסופי.
+- `scripts` – סקריפטים להפעלת QEMU והשרתים.
+- `captures` – הקלטת התקשורת.
+- `tools` – סקריפט לניתוח ההקלטה.
 
-## Running the project
+## הפרוטוקול
 
-On Debian, from the project directory:
+התקשורת מבוססת על פרוטוקול בינארי במבנה:
 
-```bash
-bash scripts/start_qemu.sh
-```
+`SOF | CMD | LEN | PAYLOAD | CRC`
 
-The script uses the course environment at `/home/liran/armsystem` and its existing `run_qemu` script. Copy the server files to the board's NFS root before starting the servers:
+הפקודות שמימשנו:
 
-```bash
-sudo mkdir -p ~/armsystem/outfs2/GilAndMoriProject
-sudo cp final/{tcp_server,serial_server,protocol,commands,handler}.py scripts/start_servers.sh ~/armsystem/outfs2/GilAndMoriProject/
-```
+- Alive
+- Get Sensor Value
+- Set Sensor Limits
 
-Inside QEMU:
+## בדיקות
 
-```bash
-cd /GilAndMoriProject
-sh start_servers.sh
-```
-
-In another Debian terminal, from the project directory:
+מתוך תיקיית `final`:
 
 ```bash
-python3 final/combined_client.py
-python3 final/combined_client.py --test
+python3 combined_client.py --test
 ```
 
-Run the test separately from the continuous client (stop the client first).
+כל 14 הבדיקות עברו בהצלחה.
 
-## Protocol and tests
+## ניתוח התקשורת
 
-Messages contain SOF (AA55), CMD, LEN, PAYLOAD and CRC16. The implemented commands are Alive, Get Sensor Value and Set Sensor Limits. Sensor values are simulated and limits are saved in `limits.json`.
-
-The final self-test passed 14 checks across both channels. Internal error (status 5) was tested separately locally.
-
-## Capture analysis
+מתוך תיקיית הפרויקט:
 
 ```bash
 PYTHONPATH=final python3 tools/analyze_pcap.py captures/capture.pcap
 ```
 
-The recorded test contains 28 messages: 26 valid and 2 intentionally corrupted CRC messages.
+תוצאות ההקלטה:
 
-## Scope
+- Total messages: 28
+- Valid messages: 26
+- Invalid messages: 2
 
-This implementation covers TCP and Serial, without the REST monitor. Limit updates are intended for sequential requests.
+שתי ההודעות השגויות נשלחו בכוונה לצורך בדיקת CRC.
+
+המימוש כולל TCP ו־Serial ללא REST API.
