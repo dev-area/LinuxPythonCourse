@@ -1,0 +1,38 @@
+SELF TEST changes sensor 0 limits; restores project defaults 0..800, not prior custom limits.
+[PASS] tcp Alive
+[PASS] tcp Get Sensor Value
+[PASS] tcp Set Sensor Limits
+[PASS] tcp bad CRC
+[PASS] tcp unknown command
+[PASS] tcp invalid payload
+[PASS] tcp invalid Alive payload
+[PASS] tcp missing sensor
+[PASS] tcp missing sensor limits
+[PASS] tcp reversed limits
+[PASS] serial Alive
+[PASS] serial Get Sensor Value
+[PASS] serial Set Sensor Limits
+[PASS] serial bad CRC
+[PASS] serial unknown command
+[PASS] serial invalid payload
+[PASS] serial invalid Alive payload
+[PASS] serial missing sensor
+[PASS] serial missing sensor limits
+[PASS] serial reversed limits
+[PASS] HTTP GET /alive
+[PASS] HTTP GET /temperature
+[PASS] HTTP GET /rtc
+[PASS] HTTP GET /memory
+[PASS] HTTP GET /cpu
+[PASS] HTTP GET /storage
+[PASS] HTTP GET /alerts?since=0
+[PASS] HTTP rejects POST
+[PASS] HTTP rejects PUT
+[PASS] HTTP rejects DELETE
+[PASS] HTTP rejects PATCH
+[PASS] HTTP rejects HEAD
+[PASS] HTTP rejects OPTIONS
+[PASS] HTTP invalid since
+[PASS] Shared state and alerts across all three channels
+
+35/35 checks passed
