@@ -20,9 +20,9 @@
 
 הפקודות שמימשנו:
 
-- Alive
-- Get Sensor Value
-- Set Sensor Limits
+ * Alive
+ * Get Sensor Value
+ * Set Sensor Limits
 
 ## בדיקות
 
